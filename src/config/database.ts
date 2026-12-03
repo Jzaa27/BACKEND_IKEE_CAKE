@@ -6,11 +6,11 @@ import path from "path";
 
 dotenv.config();
 
-const caPath = path.resolve(
-    process.cwd(),
-    process.env.DB_CA_PATH || "certs/ca.pem"
-);
+const ca = process.env.DB_SSL_CA?.replace(/\n/g, "\n");
 
+if (!ca) {
+    throw new Error("DB_SSL_CA enviorment variable is missing")
+}
 const db = mysql.createPool({
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
@@ -19,9 +19,10 @@ const db = mysql.createPool({
     database: process.env.DB_NAME,
 
     ssl: {
-        ca: fs.readFileSync(caPath, "utf8")
+        ca,
+        rejectUnauthorized: true
     },
-
+    
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0

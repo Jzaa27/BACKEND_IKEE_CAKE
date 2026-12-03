@@ -65,6 +65,12 @@ app.get("/api/cloudinary-test", async (req, res) => {
     }
 });
 
+app.get("/api/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "Api jalan jek bodoh idiot"
+    })
+})
 // ERROR HANDLER
 app.use((
     error: any,
